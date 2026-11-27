@@ -1,5 +1,7 @@
 function ${${0:t}##.} {
 	local COMMENT="${USERNAME}@${HOST}"
+		# You can statically name the function and change the comment,
+		# but there should be no need to touch anything below this.
 	local SSHKEY PUBKEY KEY id key
 	local -a FP KFP
 	select SSHKEY in ${(uf)"$(ssh -G ${1:-host-${RANDOM}.domain-${RANDOM}.invalid} |
