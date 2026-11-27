@@ -1,0 +1,29 @@
+ssh-pubcopy () {
+	local COMMENT="${USERNAME}@${HOST}"
+	local SSHKEY PUBKEY KEY id key
+	local -a FP KFP
+	select SSHKEY in "${(uf)$(ssh -G ${1:-host-${RANDOM}.domain-${RANDOM}.invalid} |
+		while read -r id key; do
+			[[ ${id} == identityfile && -f ${~key} ]] && printf '%s\n' ${~key}
+		done)}"
+	do
+	[[ -n ${SSHKEY} ]] || continue
+		ssh-add --apple-use-keychain ${SSHKEY} > /dev/null 2>&1 || return 1
+		FP=($(ssh-keygen -lf ${SSHKEY})) 
+		[[ -n ${FP[2]} ]] || return 3
+		PUBKEY=$(ssh-add -L | while read -r KEY
+			do
+				KFP=($(printf '%s' ${KEY} | ssh-keygen -lf -))
+				if [[ ${FP[2]} == ${KFP[2]} ]]
+				then
+					printf '%s' ${KEY}
+					break
+				fi
+			done) 
+		[[ -n ${PUBKEY} ]] || return 2
+		PUBKEY=(${=PUBKEY}) 
+		printf '%s %s %s' "${PUBKEY[1]}" "${PUBKEY[2]}" "${COMMENT}" | pbcopy
+		printf '%s\n' "$(pbpaste)"
+		return
+	done
+}
