@@ -1,3 +1,11 @@
+	# I am leaving this written as it is, but it has been tested in an
+	# autoload configuration. This is in ~/.zshrc:
+	# fpath+=(~/.zsh_functions)
+	# autoload -Uz ~/.zsh_functions/*(N-.:t)
+	# Just put the body of this function without function ${${0:t}##.} {
+	# and the final } in ~/.zsh_functions with whatever name you want it
+	# invoked as.
+
 function ${${0:t}##.} {
 	local COMMENT="${USERNAME}@${HOST}"
 		# You can statically name the function and change the comment,
